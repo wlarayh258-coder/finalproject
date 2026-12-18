@@ -1,5 +1,5 @@
 Package: finalproject
-Title: project code and narrative
+Title: Waterborne Outbreak Size and Homicide Mortality Trends in the United States
 Version: 0.0.3
 Authors@R:
     person(given = "Yuehan",
@@ -7,10 +7,13 @@ Authors@R:
            role = c("aut", "cre"),
            email = "yuehanwang@hsph.harvard.edu",
            comment = c(ORCID = "0000-0002-1825-0097"))
-Description: provide text on what your project emphasizes and 
-	accomplishes in three or more complete sentences.
+Description: Provides two analyses of public health data from the U.S. Centers
+    for Disease Control and Prevention. The first examines how the number of
+    reported illnesses per outbreak varies by water exposure type. The second
+    estimates trends in age-adjusted homicide mortality rates within the
+    50 U.S. states and the District of Columbia.
 Depends: R (>= 4.5.0)
-Suggests: knitr, testthat, rmarkdown, pkgdown
+Suggests: broom,knitr,mgcv,pkgdown,quarto,rmarkdown,scales,tidyr,tidyverse
 License: Artistic-2.0
 VignetteBuilder: quarto
 Encoding: UTF-8
