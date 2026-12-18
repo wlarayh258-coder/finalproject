@@ -19,5 +19,5 @@ VignetteBuilder: quarto
 Encoding: UTF-8
 URL: https://wlarayh258-coder.github.io/finalproject/
 BugReports: https://github.com/wlarayh258-coder/finalproject/issues
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Roxygen: list(markdown=TRUE)

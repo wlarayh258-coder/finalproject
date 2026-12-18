@@ -10,13 +10,14 @@
 Source:
 [`DESCRIPTION`](https://github.com/wlarayh258-coder/finalproject/blob/HEAD/DESCRIPTION)
 
-Wang Y (2026). *finalproject: project code and narrative*. R package
-version 0.0.2, <https://github.com/wlarayh258-coder/finalproject>.
+Wang Y (2026). *finalproject: Waterborne Outbreak Size and Homicide
+Mortality Trends in the United States*. R package version 0.0.3,
+<https://wlarayh258-coder.github.io/finalproject/>.
 
     @Manual{,
-      title = {finalproject: project code and narrative},
+      title = {finalproject: Waterborne Outbreak Size and Homicide Mortality Trends in the United States},
       author = {Yuehan Wang},
       year = {2026},
-      note = {R package version 0.0.2},
-      url = {https://github.com/wlarayh258-coder/finalproject},
+      note = {R package version 0.0.3},
+      url = {https://wlarayh258-coder.github.io/finalproject/},
     }

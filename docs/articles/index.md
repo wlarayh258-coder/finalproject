@@ -2,7 +2,11 @@
 
 ### All vignettes
 
-- [Instructions for BST260 projects,
-  2026](https://github.com/vjcitn/bst260project-template/articles/instructions.md):
-- [Stubs for BST260 projects,
-  2026](https://github.com/vjcitn/bst260project-template/articles/stubs.md):
+- [Homicide mortality: changes in age-adjusted rates over time across
+  the United
+  States](https://wlarayh258-coder.github.io/finalproject/articles/homicide.md):
+- [Final Project
+  Proposal](https://wlarayh258-coder.github.io/finalproject/articles/proposal.md):
+- [Waterborne disease outbreaks: differences in outbreak size across
+  water exposure
+  types](https://wlarayh258-coder.github.io/finalproject/articles/waterborne.md):
