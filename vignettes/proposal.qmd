@@ -2,6 +2,7 @@
 title: "Final Project Proposal"
 author: "Yuehan Wang"
 format: html
+bibliography: refs.bib
 ---
 
 
@@ -11,8 +12,12 @@ To: BST260 Teaching Team, Fall 2026
 This project will analyze two datasets introduced in BST260: the CDC waterborne disease outbreak dataset (waterborne) and the CDC homicide mortality dataset (cdcmurd).
 
 # Dataset 1: the CDC waterborne disease outbreak dataset (waterborne)
+
 ## Research question
 Among reported U.S. waterborne disease outbreaks, how is water exposure type associated with the number of reported illnesses per outbreak?
+
+## Research motivation
+Waterborne disease outbreaks remain a significant public health issue in the United States. Between 2015 and 2020, 28 states reported 214 drinking water-related outbreaks, resulting in at least 2,140 cases of illness [@Kunz2024]. Since waterborne disease outbreaks can occur in various exposure settings, I am interested in exploring whether the scale of outbreaks varies depending on the type of water source exposure.
 
 ## Unit of analysis and population
 The unit of analysis will be one reported outbreak event. The study population will consist of U.S. waterborne disease outbreaks recorded in the waterborne dataset during its documented coverage period.
@@ -31,6 +36,9 @@ Potential confounders include year, season, and geographic region.I will adjust 
 ## Research question
 How did annual age-adjusted homicide mortality rates across U.S. states and the District of Columbia change over the years covered by the cdcmurd dataset?
 
+## Research motivation
+Homicide mortality is one of the major public health issues in the United States. Studies have shown that, although the national homicide rate remained relatively stable between 2000 and 2019, significant regional variations still exist among U.S. counties [@Strassle2025]. Given these regional variations, I would like to discuss the changes over time in age-adjusted homicide mortality rates across U.S. states and the District of Columbia.
+
 ## Unit of analysis and population
 The unit of analysis will be a state-year, with the District of Columbia treated as a separate jurisdiction. The study population will consist of the populations of the 50 U.S. states and the District of Columbia represented in the cdcmurd dataset during its documented coverage period.
 
@@ -44,3 +52,6 @@ The outcome variable will be Death.Rate, defined as the annual age-adjusted homi
 
 ## Prespecified confounders and adjustment factors
 Potential confunders include jurisdiction and population age structure. I will account for stable differences between jurisdictions using state fixed effects in a regression model and address age differences by using age-adjusted mortality rates.
+
+# References
+
