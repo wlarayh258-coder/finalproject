@@ -1,0 +1,296 @@
+---
+title: "Waterborne disease outbreaks: differences in outbreak size across water exposure types"
+author: "Yuehan Wang"
+format:
+  html:
+    code-fold: true
+bibliography: refs.bib
+---
+# Abstract
+Waterborne disease outbreaks place a heavy burden on public health in the United States; between 2015 and 2020, outbreaks caused by drinking water alone resulted in at least 2,140 cases of illness, 563 hospitalizations, and 88 deaths.[@Kunz2024].
+This study examined the association between water exposure type and outbreak size using 2,859 reported waterborne outbreaks from 1971 to 2023. Negative binomial regression was used to adjust for year, season, and geographic region. Compared with drinking water outbreaks, the expected number of illnesses per outbreak was 52.4% lower for treated recreational water, 53.5% lower for untreated recreational water, and 72.5% lower for other/environmental water (all p < 0.05). These findings suggest that water exposure type is associated with reported outbreak size.
+
+# 1. Data Preparation
+## 1.1 Data Source and Selection
+The data were obtained from the CDC National Outbreak Reporting System (NORS) through the `waterborne` dataset in the `finalproject` R package [@CDC_NORS].
+```{r}
+library(tidyverse)
+library(finalproject)
+
+data("waterborne", package = "finalproject")
+```
+Examine data structure
+```{r}
+class(waterborne)
+length(waterborne)
+str(waterborne[[1]])
+unique(unlist(lapply(waterborne, names)))
+```
+Convert list to data frame
+```{r}
+waterborne_df <- bind_rows(waterborne)
+dim(waterborne_df)
+```
+Check missing and duplicate IDs
+```{r}
+sum(is.na(waterborne_df$`:id`))
+sum(duplicated(waterborne_df$`:id`))
+```
+No missing or duplicate record IDs were found.
+
+Check transmission modes
+```{r}
+waterborne_df |> count(primary_mode)
+```
+
+Select only outbreaks where water is the primary transmission route for inclusion in the analysis.
+
+```{r}
+# Select waterborne outbreaks
+waterborne_df <- waterborne_df |>
+  filter(primary_mode == "Water")
+dim(waterborne_df)
+```
+Of the 66,713 records initially reported, 3,106 were confirmed to be waterborne outbreaks.
+
+```{r}
+# Check time
+range(as.numeric(waterborne_df$year))
+```
+The reported waterborne outbreaks spanned 1971–2023.
+
+## 1.2 Variable Definitions and Data Cleaning
+```{r}
+# Select relevant variables
+waterborne_data <- waterborne_df |>
+  select(`:id`, year, month, state, water_exposure, illnesses)
+
+dim(waterborne_data)
+```
+```{r}
+# Check variable types
+str(waterborne_data)
+
+# Count missing values
+apply(waterborne_data, 2, function(x) sum(is.na(x)))
+```
+Examine water exposure categories
+```{r}
+waterborne_data |>
+  count(water_exposure)
+```
+Using drinking water as the reference category, and excluding outbreaks where the exposure situation cannot be determined or where multiple exposures are involved, the scope of the analysis is limited to drinking water, other/environmental water, treated recreational water, and untreated recreational water.
+```{r}
+exposure_levels <- c("Drinking water",
+                     "Recreational water -- treated",
+                     "Recreational water -- untreated",
+                     "Other/Environmental water")
+
+waterborne_clean <- waterborne_data |>
+  filter(water_exposure %in% exposure_levels) |>
+  mutate(water_exposure = factor(water_exposure,
+                                 levels = exposure_levels))
+```
+
+```{r}
+# Convert illness counts to numeric
+waterborne_clean <- waterborne_clean |>
+  mutate(illnesses = as.numeric(illnesses))
+```
+
+```{r}
+# Define year and season
+waterborne_clean <- waterborne_clean |>
+  mutate(
+    year = as.numeric(year),
+    month = as.numeric(month),
+    season = case_when(
+      month %in% c(12, 1, 2) ~ "Winter",
+      month %in% 3:5 ~ "Spring",
+      month %in% 6:8 ~ "Summer",
+      month %in% 9:11 ~ "Fall"
+    ),
+    season = factor(season)
+  )
+```
+
+```{r}
+# Define geographic regions
+region_data <- tibble(
+  state = c(state.name, "District of Columbia"),
+  region = c(as.character(state.region), "South")
+)
+
+waterborne_clean <- waterborne_clean |>
+  left_join(region_data, by = "state") |>
+  mutate(
+    region = ifelse(region == "North Central", "Midwest", region),
+    region = factor(region)
+  )
+```
+Geographic regions were defined according to the U.S. Census Bureau classification [@CensusRegions].
+
+Summarize the available characteristics for analysis
+```{r}
+# Select complete records
+waterborne_final <- waterborne_clean |>
+  filter(!is.na(water_exposure),
+         !is.na(illnesses),
+         !is.na(year),
+         !is.na(season),
+         !is.na(region))
+```
+```{r}
+# Summarize included and excluded records
+waterborne_data |>
+  mutate(status = case_when(
+    water_exposure == "Undetermined water" ~ "Undetermined exposure",
+    grepl(";", water_exposure) ~ "Multiple exposures",
+    `:id` %in% waterborne_final$`:id` ~ "Included",
+    TRUE ~ "Unassigned region"
+  )) |>
+  group_by(status) |>
+  summarize(
+    n = n(),
+    median_year = median(as.numeric(year), na.rm = TRUE),
+    median_illnesses = median(as.numeric(illnesses), na.rm = TRUE)
+  ) |>
+  mutate(percent = round(100 * n / sum(n), 2)) |>
+  select(status, n, percent, median_year, median_illnesses) |>
+  knitr::kable(
+    col.names = c("Status", "N", "Percentage (%)",
+                  "Median year", "Median illnesses"),
+    caption = "Characteristics of included and excluded outbreaks"
+  )
+```
+After excluding outbreaks where the source of exposure was unknown or involved multiple sources, as well as those for which the specific geographic area could not be determined, 2,859 of the 3,106 outbreaks (92.05%) were included in the subsequent analysis.
+
+# 2. Descriptive Statistics and Visualization
+```{r}
+# Summarize outbreak years
+waterborne_final |>
+  summarize(
+    min_year = min(year),
+    median_year = median(year),
+    max_year = max(year)
+  )
+# Summarize season and geographic region
+season_table <- waterborne_final |>
+  count(season) |>
+  mutate(variable = "Season",
+         category = as.character(season),
+         percent = 100 * n / sum(n)) |>
+  select(variable, category, n, percent)
+
+region_table <- waterborne_final |>
+  count(region) |>
+  mutate(variable = "Geographic region",
+         category = as.character(region),
+         percent = 100 * n / sum(n)) |>
+  select(variable, category, n, percent)
+
+# Combine summary tables
+bind_rows(season_table, region_table) |>
+  knitr::kable(
+    digits = 2,
+    col.names = c("Variable", "Category", "N", "Percentage (%)"),
+    caption = "Distribution of outbreaks by season and geographic region"
+  )
+```
+The outbreaks occurred between 1971 and 2023, with a median year of 2007.The highest proportion of outbreaks occurred in summer (48.76%), accounting for nearly half of all reported outbreaks, while winter had the lowest proportion (13.54%). 
+the Midwest accounted for the highest proportion of outbreaks (30.57%), while the Northeast had the lowest (20.64%)
+
+
+```{r}
+
+# Summarize outbreak size by water exposure
+waterborne_final |>
+  group_by(water_exposure) |>
+  summarize(
+    n = n(),
+    mean = mean(illnesses),
+    median = median(illnesses),
+    IQR = IQR(illnesses),
+    min = min(illnesses),
+    max = max(illnesses)
+  ) |>
+  knitr::kable(
+    digits = 2,
+    col.names = c("Water exposure", "N", "Mean",
+                  "Median", "IQR", "Min", "Max"),
+    caption = "Descriptive statistics of outbreak size by water exposure type"
+  )
+```
+The median number of illnesses per outbreak ranged from 7 to 13 across the four exposure categories. However, the mean varied considerably, ranging from 17.02 to 455.39. This discrepancy was particularly pronounced for drinking water outbreaks, suggesting that a small number of large outbreaks may have influenced the mean.
+
+To further examine these differences, I compared the distributions of outbreak sizes across exposure categories using within-group percentages and a logarithmic x-axis
+```{r}
+# Compare outbreak size distributions
+waterborne_final |>
+  group_by(water_exposure) |>
+  mutate(weight = 1 / n()) |>
+  ungroup() |>
+  ggplot(aes(x = illnesses, weight = weight)) +
+  geom_histogram(binwidth = 0.25, boundary = 0,
+                 fill = "steelblue", color = "white") +
+  facet_wrap(~water_exposure, ncol = 2) +
+  scale_x_log10(labels = scales::comma) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(
+    title = "Distribution of Outbreak Size by Water Exposure Type",
+    x = "Number of illnesses per outbreak (log scale)",
+    y = "Percentage of outbreaks"
+  ) +
+  theme_bw() +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    strip.text = element_text(face = "bold")
+  )
+```
+Among all four exposure categories, smaller outbreaks were more common than larger ones. However, drinking water outbreaks were more widespread, and a higher proportion of them involved hundreds of cases. In contrast, outbreaks associated with recreational water and other/environmental water were more concentrated in the small- to medium-sized range.
+
+# 3. Regression Analysis
+## 3.1 Model Selection and Diagnostics
+Since the number of reported illnesses per outbreak is a count variable, I initially fitted a Poisson regression model with water exposure type as the primary explanatory variable, adjusting for year, season, and geographic region.
+```{r}
+# Fit Poisson regression
+poisson_fit <- glm(
+  illnesses ~ water_exposure + year + season + region,
+  family = "poisson",
+  data = waterborne_final
+)
+# Check overdispersion
+deviance(poisson_fit) / df.residual(poisson_fit)
+```
+The residual sum of squares was 4,456,532, with 2,848 degrees of freedom, resulting in a ratio of approximately 1,564.79. This indicates the presence of significant overdispersion. Therefore, a negative binomial regression model was selected, as this model allows for conditional variances to exceed conditional means.
+
+## 3.2 Unadjusted and Adjusted Associations
+```{r}
+# Unadjusted negative binomial model
+nb_unadjusted <- mgcv::gam(
+  illnesses ~ water_exposure,
+  family = mgcv::nb(),
+  method = "ML",
+  data = waterborne_final
+)
+
+# Adjusted negative binomial model
+nb_adjusted <- mgcv::gam(
+  illnesses ~ water_exposure + year + season + region,
+  family = mgcv::nb(),
+  method = "ML",
+  data = waterborne_final
+)
+```
+```{r}
+summary(nb_unadjusted)
+summary(nb_adjusted)
+```
+In the unadjusted model, all three exposure groups were associated with a smaller expected outbreak size compared to drinking water. After adjusting for year, season, and geographic region, these associations weakened but remained statistically significant (all p < 0.05). These results indicate that, even after adjusting for time and geographic factors, the type of water exposure remains associated with the reported outbreak size.
+Compared with drinking water outbreaks, the expected number of reported illnesses per outbreak was 52.4% lower for treated recreational water, 53.5% lower for untreated recreational water, and 72.5% lower for other/environmental water. Overall, drinking water exposure was associated with the largest expected outbreak size among the four exposure categories.
+
+# 4. Discussion and Limitations
+After adjusting for factors such as year, season, and geographic region, the type of water source exposure was significantly associated with the reported outbreak size. Outbreaks involving drinking water were expected to result in the highest number of cases; this finding may have been influenced by extremely large-scale outbreaks.
+
+This analysis has the following limitations. Underreporting and the exclusion of outbreaks with incomplete or ambiguous information may have led to selection bias. Unmeasured factors, such as pathogen type and the number of people exposed, may also have influenced outbreak size.
+# References
