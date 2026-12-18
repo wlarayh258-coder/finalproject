@@ -400,6 +400,12 @@ model may not fully capture temporal fluctuations, and conventional
 standard errors may underestimate uncertainty due to repeated
 observations within jurisdictions.
 
+## AI Disclosure
+
+I used ChatGPT 6.3 Astra to assist with identifying and resolving errors
+in my R code. An example prompt I used was “pls help me check why this
+code is error and how to fix it.”
+
 ## References
 
 Centers for Disease Control and Prevention. n.d. *Homicide Mortality*.
