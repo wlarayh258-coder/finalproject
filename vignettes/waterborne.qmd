@@ -293,4 +293,7 @@ After adjusting for factors such as year, season, and geographic region, the typ
 
 This analysis has the following limitations. Underreporting and the exclusion of outbreaks with incomplete or ambiguous information may have led to selection bias. Unmeasured factors, such as pathogen type and the number of people exposed, may also have influenced outbreak size.
 
+# AI Disclosure
+I used ChatGPT 6.3 Astra to assist with identifying and resolving errors in my R code. An example prompt I used was “pls help me check why this code is error and how to fix it.”
+
 # References
