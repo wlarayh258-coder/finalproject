@@ -9,6 +9,7 @@ bibliography: refs.bib
 
 # Abstract
 Homicide remains a major public health concern in the United States, with substantial geographic variation in mortality rates [@Strassle2025]. This study examined temporal trends in age-adjusted homicide mortality rates across 50 U.S. states and the District of Columbia using CDC data from 2005 and 2014–2024. Among 579 state-year observations, mortality rates rose markedly around 2020–2021 and subsequently declined. Linear regression with state fixed effects indicated an overall annual increase of 0.131 deaths per 100,000 population (95% CI: 0.104–0.157), despite temporal fluctuations.
+
 # 1. Data Preparation
 
 ## 1.1 Data Source and Selection
