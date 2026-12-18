@@ -197,8 +197,7 @@ bind_rows(season_table, region_table) |>
     caption = "Distribution of outbreaks by season and geographic region"
   )
 ```
-The outbreaks occurred between 1971 and 2023, with a median year of 2007.The highest proportion of outbreaks occurred in summer (48.76%), accounting for nearly half of all reported outbreaks, while winter had the lowest proportion (13.54%). 
-the Midwest accounted for the highest proportion of outbreaks (30.57%), while the Northeast had the lowest (20.64%)
+The outbreaks occurred between 1971 and 2023, with a median year of 2007.The highest proportion of outbreaks occurred in summer (48.76%), accounting for nearly half of all reported outbreaks, while winter had the lowest proportion (13.54%). The Midwest accounted for the highest proportion of outbreaks (30.57%), while the Northeast had the lowest (20.64%)
 
 
 ```{r}
@@ -262,7 +261,7 @@ poisson_fit <- glm(
 # Check overdispersion
 deviance(poisson_fit) / df.residual(poisson_fit)
 ```
-The residual sum of squares was 4,456,532, with 2,848 degrees of freedom, resulting in a ratio of approximately 1,564.79. This indicates the presence of significant overdispersion. Therefore, a negative binomial regression model was selected, as this model allows for conditional variances to exceed conditional means.
+The residual deviance was 4,456,532, with 2,848 degrees of freedom, resulting in a ratio of approximately 1,564.79. This indicates the presence of significant overdispersion. Therefore, a negative binomial regression model was selected, as this model allows for conditional variances to exceed conditional means.
 
 ## 3.2 Unadjusted and Adjusted Associations
 ```{r}
@@ -293,4 +292,5 @@ Compared with drinking water outbreaks, the expected number of reported illnesse
 After adjusting for factors such as year, season, and geographic region, the type of water source exposure was significantly associated with the reported outbreak size. Outbreaks involving drinking water were expected to result in the highest number of cases; this finding may have been influenced by extremely large-scale outbreaks.
 
 This analysis has the following limitations. Underreporting and the exclusion of outbreaks with incomplete or ambiguous information may have led to selection bias. Unmeasured factors, such as pathogen type and the number of people exposed, may also have influenced outbreak size.
+
 # References
